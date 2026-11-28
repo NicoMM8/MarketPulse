@@ -14,7 +14,7 @@
 **MarketPulse** es un Trabajo de Fin de Grado (TFG) para el **Grado en Ingeniería Informática (Modalidad Online)** de la **Universidad de Burgos (UBU)**.
 
 El sistema implementa una arquitectura modular de tres capas diseñada para:
-1. **Ingestión robusta:** Extraer noticias financieras en tiempo real y diferido desde portales clave (*Yahoo Finance*, *Investing.com*) combinando feeds estructurados y web scraping dinámico mediante **Playwright**.
+1. **Extracción y limpieza:** Extraer noticias financieras en tiempo real y diferido desde portales clave (*Yahoo Finance*, *Investing.com*) combinando feeds estructurados y web scraping dinámico mediante **Playwright**.
 2. **Núcleo analítico con LLMs:** Procesar el contenido textual de cada noticia mediante Modelos de Lenguaje (LLMs) aplicando esquemas estructurados para clasificar el sentimiento (*Positivo*, *Negativo*, *Neutral*), grado de confianza porcentual y entidades financieras afectadas.
 3. **Dashboard interactivo:** Presentar cuadros de mando, evolución temporal del sentimiento de mercado y análisis por activo financiero, incluyendo soporte de internacionalización (i18n).
 
@@ -46,9 +46,9 @@ marketpulse/
 
 En cumplimiento de las directrices de la EPS de la Universidad de Burgos para la modalidad online, el proyecto se gestiona mediante metodología Scrum dividida en 6 Sprints y 3 Releases funcionales e incrementales:
 
-- **Release v0.1.0 (Sprints 1 y 2):** Ingestión de datos, extracción estructurada con Playwright, deduplicación y persistencia relacional.
-- **Release v0.2.0 (Sprints 3 y 4):** Integración del núcleo LLM, clasificación estructurada de sentimiento, API REST y benchmarks de evaluación.
-- **Release v1.0.0 (Sprints 5 y 6):** Dashboard web interactivo, internacionalización (ES/EN), contenedorización completa y despliegue.
+- **Release v0.1.0 (Sprints 1, 2 y 3):** Extracción de datos (Yahoo Finance e Investing con Playwright), persistencia SQLite con deduplicación por hash SHA-256 e integración del primer núcleo analítico RAG con LLM local (LM Studio).
+- **Release v0.2.0 (Sprint 4):** Exposición de la API REST completa con FastAPI, endpoints de consulta estructurada, agregación temporal de sentimiento y benchmarks de evaluación.
+- **Release v1.0.0 (Sprints 5 y 6):** Dashboard web interactivo (React + Vite + Tailwind), visualización de métricas de mercado, internacionalización (ES/EN), contenedorización con Docker Compose y despliegue final.
 
 ---
 
@@ -80,6 +80,13 @@ playwright install chromium
 
 # 5. Ejecutar la suite de pruebas
 pytest -v
+
+# 6. Ejecutar el pipeline de extracción e ingestión de noticias
+python run_scraper.py --init-db
+
+# Opcional: filtrar por fuente o limitar volumen
+python run_scraper.py --source yahoo_finance --limit 10
+python run_scraper.py --source investing --limit 5
 ```
 
 ---
