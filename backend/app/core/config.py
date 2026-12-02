@@ -19,6 +19,14 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite+aiosqlite:///./marketpulse.db"
     SQL_ECHO: bool = False
 
+    # Configuración del servidor LLM local (LM Studio / API compatible con OpenAI)
+    LM_STUDIO_URL: str = "http://localhost:1234/v1"
+    LLM_MODEL_NAME: str = "llama-3.2-3b-instruct"
+    LLM_API_KEY: str = "lm-studio"
+    LLM_TIMEOUT: float = 60.0
+    LLM_TEMPERATURE: float = 0.1
+    LLM_MAX_TOKENS: int = 800
+
     # Configuración de lectura de archivo .env opcional
     model_config = SettingsConfigDict(
         env_file=".env",
