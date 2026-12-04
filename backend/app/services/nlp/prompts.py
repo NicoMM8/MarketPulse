@@ -4,7 +4,11 @@ Define el rol de analista financiero, los criterios de clasificación bursátil 
 guiados (few-shot) para minimizar alucinaciones en modelos cuantizados pequeños.
 """
 
-from typing import Any
+import json
+import re
+from typing import Any, Optional, Sequence
+
+from app.schemas.sentiment import SentimentResult
 
 # Esquema JSON compatible con el modo estructurado de LM Studio (OpenAI response_format)
 SENTIMENT_JSON_SCHEMA: dict[str, Any] = {
@@ -101,3 +105,137 @@ FEW_SHOT_EXAMPLES: list[dict[str, str]] = [
         ),
     },
 ]
+
+
+def _append_base_messages(include_examples: bool) -> list[dict[str, str]]:
+    """Prepara la cabecera de mensajes con el prompt de sistema y los ejemplos few-shot."""
+    messages: list[dict[str, str]] = [
+        {"role": "system", "content": SENTIMENT_SYSTEM_PROMPT}
+    ]
+    if include_examples:
+        for example in FEW_SHOT_EXAMPLES:
+            messages.append({"role": "user", "content": example["user"]})
+            messages.append({"role": "assistant", "content": example["assistant"]})
+    return messages
+
+
+def _extract_article_fields(article: Any) -> tuple[str, str, str, str]:
+    """Extrae título, contenido, fuente y fecha tanto de modelos SQLAlchemy/Pydantic como de dicts."""
+    if isinstance(article, dict):
+        title = str(article.get("title", "")).strip()
+        content = str(article.get("content", "")).strip()
+        source = str(article.get("source", "desconocida")).strip()
+        published_at = article.get("published_at", "")
+    else:
+        title = str(getattr(article, "title", "")).strip()
+        content = str(getattr(article, "content", "")).strip()
+        source = str(getattr(article, "source", "desconocida")).strip()
+        published_at = getattr(article, "published_at", "")
+
+    date_str = published_at.strftime("%Y-%m-%d") if hasattr(published_at, "strftime") else str(published_at)[:10]
+    return title, content, source, date_str or "fecha no disponible"
+
+
+def build_article_messages(
+    title: str,
+    content: str,
+    tickers: Optional[list[str]] = None,
+    max_content_chars: int = 2500,
+    include_examples: bool = True,
+) -> list[dict[str, str]]:
+    """Construye la lista de mensajes para clasificar el sentimiento de una noticia individual."""
+    messages = _append_base_messages(include_examples=include_examples)
+
+    clean_content = " ".join(content.split()).strip()
+    if len(clean_content) > max_content_chars:
+        clean_content = clean_content[:max_content_chars].rstrip() + "..."
+
+    lines = [f"Titular: {title.strip()}"]
+    if tickers:
+        lines.append(f"Tickers detectados previamente: {', '.join(tickers)}")
+    lines.append(f"Contenido: {clean_content}")
+
+    messages.append({"role": "user", "content": "\n".join(lines)})
+    return messages
+
+
+def build_rag_messages(
+    query: str,
+    articles: Sequence[Any],
+    ticker: Optional[str] = None,
+    max_chars_per_article: int = 800,
+    include_examples: bool = True,
+) -> list[dict[str, str]]:
+    """
+    Ensambla los mensajes para análisis RAG a partir de las noticias recuperadas de SQLite.
+    Controla la longitud de cada noticia para respetar la ventana de contexto del modelo local.
+    """
+    if not articles:
+        raise ValueError("Se necesita al menos una noticia de contexto para construir el prompt RAG.")
+
+    messages = _append_base_messages(include_examples=include_examples)
+
+    context_blocks: list[str] = []
+    for idx, article in enumerate(articles, start=1):
+        title, content, source, date_str = _extract_article_fields(article)
+        clean_content = " ".join(content.split()).strip()
+        if len(clean_content) > max_chars_per_article:
+            clean_content = clean_content[:max_chars_per_article].rstrip() + "..."
+
+        block = (
+            f"[Noticia {idx}] Fuente: {source} | Fecha: {date_str}\n"
+            f"Titular: {title}\n"
+            f"Contenido: {clean_content}"
+        )
+        context_blocks.append(block)
+
+    header = [f"Consulta del usuario: {query.strip()}"]
+    if ticker:
+        header.append(f"Activo principal consultado: {ticker.strip().upper()}")
+
+    user_prompt = (
+        "\n".join(header)
+        + "\n\nContexto recuperado de la base de datos:\n"
+        + "\n---\n".join(context_blocks)
+        + "\n\nEvalúa el sentimiento agregado respondiendo a la consulta en base al contexto anterior "
+        "y devuelve el objeto JSON solicitado."
+    )
+
+    messages.append({"role": "user", "content": user_prompt})
+    return messages
+
+
+def parse_sentiment_response(raw_response: str) -> SentimentResult:
+    """
+    Limpia la salida textual del modelo (bloques markdown o texto auxiliar) y valida
+    el resultado contra el esquema Pydantic SentimentResult.
+    """
+    if not isinstance(raw_response, str) or not raw_response.strip():
+        raise ValueError("La respuesta del modelo está vacía.")
+
+    cleaned = raw_response.strip()
+
+    # Eliminamos posibles bloques de código markdown ```json ... ```
+    fence_match = re.search(r"```(?:json)?\s*(.*?)\s*```", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    if fence_match:
+        cleaned = fence_match.group(1).strip()
+
+    # Si el modelo añadió texto previo o posterior, aislamos el objeto JSON principal
+    if not cleaned.startswith("{"):
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            cleaned = cleaned[start : end + 1]
+
+    try:
+        payload = json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"No se pudo decodificar el JSON del modelo: {exc}") from exc
+
+    if not isinstance(payload, dict):
+        raise ValueError("La respuesta JSON del modelo debe ser un objeto.")
+
+    try:
+        return SentimentResult(**payload)
+    except Exception as exc:
+        raise ValueError(f"El JSON del modelo no cumple el esquema SentimentResult: {exc}") from exc
