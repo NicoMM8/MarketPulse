@@ -12,6 +12,7 @@ from app.services.nlp.prompts import (
     build_rag_messages,
     parse_sentiment_response,
 )
+from app.services.nlp.rag_service import FinancialRAGService
 
 __all__ = [
     "LMStudioClient",
@@ -22,4 +23,5 @@ __all__ = [
     "build_article_messages",
     "build_rag_messages",
     "parse_sentiment_response",
+    "FinancialRAGService",
 ]
