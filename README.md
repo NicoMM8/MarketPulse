@@ -57,6 +57,7 @@ En cumplimiento de las directrices de la EPS de la Universidad de Burgos para la
 ### Requisitos previos
 - Python >= 3.11
 - Git
+- [LM Studio](https://lmstudio.ai/) en local (con un modelo cargado, por defecto `llama-3.2-3b-instruct`, escuchando en `http://localhost:1234/v1`)
 - Docker y Docker Compose (opcional para ejecución en contenedores)
 
 ### Configuración local del entorno de desarrollo (Backend)
@@ -85,8 +86,17 @@ pytest -v
 python run_scraper.py --init-db
 
 # Opcional: filtrar por fuente o limitar volumen
-python run_scraper.py --source yahoo_finance --limit 10
+python run_scraper.py --source yahoo --limit 10
 python run_scraper.py --source investing --limit 5
+
+# 7. Configurar variables de entorno opcionales (copiar plantilla)
+cp .env.example .env
+
+# 8. Comprobar conexión con LM Studio y ejecutar análisis de sentimiento / RAG
+python run_nlp.py --check
+python run_nlp.py --latest 5
+python run_nlp.py --ticker SAN.MC --limit 5
+python run_nlp.py --query "¿Cómo evoluciona el sentimiento sobre Santander?"
 ```
 
 ---
