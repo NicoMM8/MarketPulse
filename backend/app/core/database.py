@@ -42,5 +42,7 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def init_db() -> None:
     """Crea todas las tablas declaradas en la base de datos si no existen."""
+    import app.models  # noqa: F401 - registra todos los modelos en Base.metadata
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

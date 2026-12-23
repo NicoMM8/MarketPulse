@@ -4,12 +4,15 @@ Tabla 'articles' con restricciones de unicidad e índices para evitar duplicados
 """
 
 from datetime import datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import DateTime, Integer, JSON, String, Text, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.models.sentiment import ArticleSentiment
 
 
 class Article(Base):
@@ -36,6 +39,12 @@ class Article(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False
+    )
+
+    sentiments: Mapped[list["ArticleSentiment"]] = relationship(
+        "ArticleSentiment",
+        back_populates="article",
+        cascade="all, delete-orphan",
     )
 
     def __repr__(self) -> str:

@@ -12,6 +12,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.article import Article
 from app.models.repository import ArticleRepository
+from app.models.sentiment import ArticleSentiment
+from app.models.sentiment_repository import SentimentRepository
 from app.schemas.sentiment import (
     ArticleSentimentAnalysis,
     RAGQueryResponse,
@@ -52,12 +54,46 @@ class FinancialRAGService:
             logger.warning("Salida del modelo no válida para el esquema esperado: %s", exc)
             raise LLMResponseError(str(exc)) from exc
 
+    @staticmethod
+    def _to_schema(article: Article, cached: ArticleSentiment) -> ArticleSentimentAnalysis:
+        """Convierte un registro persistido ArticleSentiment al esquema Pydantic de salida."""
+        return ArticleSentimentAnalysis(
+            article_id=article.id,
+            article_title=article.title,
+            article_url=article.url,
+            sentiment=SentimentResult(
+                label=cached.label,
+                score=cached.score,
+                confidence=cached.confidence,
+                reasoning=cached.reasoning,
+                affected_tickers=cached.affected_tickers,
+            ),
+            model_name=cached.model_name,
+            analyzed_at=cached.analyzed_at,
+        )
+
     async def analyze_article(
         self,
         article: Article,
         include_examples: bool = True,
+        session: Optional[AsyncSession] = None,
+        use_cache: bool = True,
+        persist: bool = True,
     ) -> ArticleSentimentAnalysis:
-        """Analiza el sentimiento bursátil de un artículo individual guardado en base de datos."""
+        """
+        Analiza el sentimiento bursátil de un artículo individual guardado en base de datos.
+        Si se proporciona `session`, reutiliza resultados ya persistidos para el mismo modelo
+        cuando `use_cache=True` y guarda los nuevos análisis si `persist=True`.
+        """
+        if session is not None and use_cache and article.id is not None:
+            sentiment_repo = SentimentRepository(session)
+            cached = await sentiment_repo.get_by_article(
+                article_id=article.id,
+                model_name=self.llm_client.model_name,
+            )
+            if cached is not None:
+                return self._to_schema(article, cached)
+
         messages = build_article_messages(
             title=article.title,
             content=article.content,
@@ -71,7 +107,7 @@ class FinancialRAGService:
         )
         sentiment = self._parse_or_raise(raw)
 
-        return ArticleSentimentAnalysis(
+        analysis = ArticleSentimentAnalysis(
             article_id=article.id,
             article_title=article.title,
             article_url=article.url,
@@ -79,11 +115,19 @@ class FinancialRAGService:
             model_name=self.llm_client.model_name,
         )
 
+        if session is not None and persist and article.id is not None:
+            sentiment_repo = SentimentRepository(session)
+            await sentiment_repo.save_analysis(analysis)
+
+        return analysis
+
     async def analyze_latest(
         self,
         session: AsyncSession,
         limit: int = 5,
         source: Optional[str] = None,
+        use_cache: bool = True,
+        persist: bool = True,
     ) -> list[ArticleSentimentAnalysis]:
         """
         Recupera los últimos artículos almacenados y evalúa su sentimiento uno a uno.
@@ -95,7 +139,12 @@ class FinancialRAGService:
         results: list[ArticleSentimentAnalysis] = []
         for article in articles:
             try:
-                analysis = await self.analyze_article(article)
+                analysis = await self.analyze_article(
+                    article,
+                    session=session,
+                    use_cache=use_cache,
+                    persist=persist,
+                )
                 results.append(analysis)
             except LLMConnectionError:
                 # Si el servidor local está caído o inaccesible, cortamos de inmediato
