@@ -105,13 +105,24 @@ class ArticleRepository:
         skip: int = 0,
         limit: int = 50,
         source: Optional[str] = None,
+        ticker: Optional[str] = None,
         date_from: Optional[datetime] = None,
         date_to: Optional[datetime] = None,
     ) -> list[Article]:
         """Retorna una lista paginada de artículos ordenados por fecha de publicación descendente."""
         stmt = self._base_filtered_stmt(source=source, date_from=date_from, date_to=date_to)
-        stmt = stmt.offset(skip).limit(limit)
+        clean_ticker = ticker.strip().upper() if ticker and ticker.strip() else None
 
+        if clean_ticker:
+            stmt = stmt.where(cast(Article.tickers, String).ilike(f'%"{clean_ticker}"%'))
+            result = await self.session.execute(stmt)
+            articles = [
+                art for art in result.scalars().all()
+                if clean_ticker in [t.upper() for t in (art.tickers or [])]
+            ]
+            return articles[skip : skip + limit]
+
+        stmt = stmt.offset(skip).limit(limit)
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
