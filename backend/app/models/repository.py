@@ -193,3 +193,15 @@ class ArticleRepository:
         result = await self.session.execute(stmt)
         return result.scalar_one() or 0
 
+    async def list_tickers(self) -> list[str]:
+        """Devuelve la lista ordenada de tickers únicos presentes en los artículos."""
+        stmt = select(Article.tickers)
+        result = await self.session.execute(stmt)
+        unique: set[str] = set()
+        for tickers in result.scalars().all():
+            for ticker in tickers or []:
+                clean = ticker.strip().upper()
+                if clean:
+                    unique.add(clean)
+        return sorted(unique)
+

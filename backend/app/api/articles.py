@@ -53,6 +53,14 @@ async def list_articles(
     )
 
 
+@router.get("/tickers", response_model=list[str], summary="Listar tickers disponibles")
+async def list_available_tickers(
+    session: AsyncSession = Depends(get_db),
+) -> list[str]:
+    """Devuelve los símbolos bursátiles únicos indexados en la base de datos."""
+    return await ArticleRepository(session).list_tickers()
+
+
 @router.get("/{article_id}", response_model=ArticleResponse, summary="Detalle de noticia")
 async def get_article(
     article_id: int,
