@@ -1,6 +1,6 @@
 [project]
 name = "marketpulse-backend"
-version = "0.1.0"
+version = "0.2.0"
 description = "MarketPulse - Plataforma de Inteligencia Financiera y Análisis de Sentimiento"
 readme = "README.md"
 requires-python = ">=3.11"
