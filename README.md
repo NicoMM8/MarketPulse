@@ -2,6 +2,7 @@
 **Plataforma de Inteligencia Financiera y Análisis de Sentimiento basada en Extracción de Datos y Modelos de Lenguaje (LLMs)**
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
+[![CI Backend](https://github.com/NicoMM8/MarketPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/NicoMM8/MarketPulse/actions/workflows/ci.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![Playwright](https://img.shields.io/badge/Playwright-Web%20Scraping-45ba4b.svg)](https://playwright.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
