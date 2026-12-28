@@ -97,7 +97,22 @@ python run_nlp.py --check
 python run_nlp.py --latest 5
 python run_nlp.py --ticker SAN.MC --limit 5
 python run_nlp.py --query "¿Cómo evoluciona el sentimiento sobre Santander?"
+
+# 9. Arrancar la API REST (FastAPI + Swagger en http://127.0.0.1:8000/docs)
+uvicorn app.main:app --reload
+
+# 10. Ejecutar el benchmark de evaluación del LLM local
+python run_benchmark.py --mock
+python run_benchmark.py --output benchmark_results.json
 ```
+
+### Endpoints principales de la API REST (`/api/v1`)
+- `GET /api/v1/health`: estado de SQLite, conteos y disponibilidad de LM Studio.
+- `GET /api/v1/articles` y `GET /api/v1/articles/tickers`: listado paginado con filtros y tickers indexados.
+- `POST /api/v1/scraper/run`: ejecución bajo demanda del pipeline de extracción.
+- `POST /api/v1/sentiment/analyze/{article_id}` y `POST /api/v1/sentiment/analyze-latest`: análisis con caché en SQLite.
+- `GET /api/v1/sentiment/analyses`, `/metrics` y `/timeline`: historial, distribución y evolución diaria.
+- `POST /api/v1/rag/query`: consultas RAG sobre noticias almacenadas en SQLite.
 
 ---
 
