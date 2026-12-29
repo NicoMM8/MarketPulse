@@ -352,12 +352,12 @@
   }
 \makeatother
 
-\newcommand{\nombre}{Nombre del alumno} %%% cambio de comando
+\newcommand{\nombre}{Nicolás Muñoz Miguel} %%% cambio de comando
 
 % Datos de portada
-\title{título del TFG}
+\title{MarketPulse: Plataforma de Inteligencia Financiera y Análisis de Sentimiento basada en Extracción de Datos y Modelos de Lenguaje}
 \author{\nombre}
-\tutor{nombre tutor}
+\tutor{José Manuel Galán Ordax y David González Asenjo}
 \date{\today}
 
 \begin{document}
@@ -374,13 +374,13 @@
 
 \noindent\includegraphics[width=\textwidth]{cabecera}\vspace{1cm}
 
-\noindent D. nombre tutor, profesor del departamento de nombre departamento, área de nombre área.
+\noindent D. José Manuel Galán Ordax y D. David González Asenjo, profesores de la Universidad de Burgos.
 
-\noindent Expone:
+\noindent Exponen:
 
-\noindent Que el alumno D. \nombre, con DNI dni, ha realizado el Trabajo final de Grado en Ingeniería Informática titulado título de TFG. 
+\noindent Que el alumno D. \nombre, con DNI 71707393V, ha realizado el Trabajo final de Grado en Ingeniería Informática titulado \emph{MarketPulse: Plataforma de Inteligencia Financiera y Análisis de Sentimiento basada en Extracción de Datos y Modelos de Lenguaje}.
 
-\noindent Y que dicho trabajo ha sido realizado por el alumno bajo la dirección del que suscribe, en virtud de lo cual se autoriza su presentación y defensa.
+\noindent Y que dicho trabajo ha sido realizado por el alumno bajo la dirección de los que suscriben, en virtud de lo cual se autoriza su presentación y defensa.
 
 \begin{center} %\large
 En Burgos, {\large \today}
@@ -392,14 +392,14 @@ En Burgos, {\large \today}
 \begin{minipage}{0.45\textwidth}
 \begin{flushleft} %\large
 Vº. Bº. del Tutor:\\[2cm]
-D. nombre tutor
+D. José Manuel Galán Ordax
 \end{flushleft}
 \end{minipage}
 \hfill
 \begin{minipage}{0.45\textwidth}
 \begin{flushleft} %\large
 Vº. Bº. del co-tutor:\\[2cm]
-D. nombre co-tutor
+D. David González Asenjo
 \end{flushleft}
 \end{minipage}
 \hfill
@@ -422,12 +422,12 @@ D. nombre co-tutor
 % Abstract en castellano
 \renewcommand*\abstractname{Resumen}
 \begin{abstract}
-En este primer apartado se hace una \textbf{breve} presentación del tema que se aborda en el proyecto.
+En este Trabajo Fin de Grado se desarrolla \textbf{MarketPulse}, una aplicación web para recopilar noticias financieras de portales como Yahoo Finance e Investing.com y analizar su sentimiento de mercado mediante modelos de lenguaje ejecutados en local. El sistema combina un módulo de extracción automática con Playwright, almacenamiento en SQLite con control de duplicados, una API REST en FastAPI basada en recuperación documental (RAG) sobre LM Studio y un panel web interactivo en React. El objetivo es ofrecer una herramienta práctica para consultar rápidamente si las noticias recientes sobre un valor bursátil apuntan en sentido positivo, negativo o neutral, sin depender de APIs externas de pago.
 \end{abstract}
 
 \renewcommand*\abstractname{Descriptores}
 \begin{abstract}
-Palabras separadas por comas que identifiquen el contenido del proyecto Ej: servidor web, buscador de vuelos, android \ldots
+Análisis de sentimiento, noticias financieras, modelos de lenguaje, RAG, web scraping, FastAPI, React, LM Studio.
 \end{abstract}
 
 \clearpage
@@ -435,12 +435,12 @@ Palabras separadas por comas que identifiquen el contenido del proyecto Ej: serv
 % Abstract en inglés
 \renewcommand*\abstractname{Abstract}
 \begin{abstract}
-A \textbf{brief} presentation of the topic addressed in the project.
+This Final Degree Project presents \textbf{MarketPulse}, a web application designed to collect financial news from portals such as Yahoo Finance and Investing.com and analyze market sentiment using locally executed language models. The system combines an automated scraping pipeline built with Playwright, SQLite persistence with duplicate detection, a FastAPI REST API powered by Retrieval-Augmented Generation (RAG) over LM Studio, and an interactive React dashboard. The main goal is to provide a practical tool to quickly assess whether recent news about a stock leans positive, negative, or neutral without relying on paid external APIs.
 \end{abstract}
 
 \renewcommand*\abstractname{Keywords}
 \begin{abstract}
-keywords separated by commas.
+Sentiment analysis, financial news, large language models, RAG, web scraping, FastAPI, React, LM Studio.
 \end{abstract}
 
 \clearpage

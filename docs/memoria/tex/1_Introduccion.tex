@@ -1,3 +1,47 @@
 \capitulo{1}{Introducción}
 
-Descripción del contenido del trabajo y del estructura de la memoria y del resto de materiales entregados.
+\section{Contexto y motivación}
+
+Hoy en día, el precio de las acciones y la percepción sobre una empresa en bolsa cambian muy rápido en cuanto salen resultados trimestrales, anuncios de dividendos o noticias macroeconómicas. Cualquier inversor o estudiante interesado en los mercados tiene acceso a decenas de titulares diarios en portales como Yahoo Finance o Investing.com, pero leerlos uno a uno y hacerse una idea clara de conjunto lleva bastante tiempo.
+
+Por otro lado, los modelos de lenguaje actuales (LLM) permiten resumir textos y detectar el tono de una noticia con bastante precisión. Sin embargo, depender de servicios comerciales en la nube implica costes por uso y enviar los datos a terceros. Con la aparición de modelos ligeros cuantizados que se pueden ejecutar en local mediante herramientas como LM Studio, resulta viable montar un sistema propio que analice noticias financieras en el ordenador del usuario sin coste por petición.
+
+A partir de esta idea nace \textbf{MarketPulse}: una aplicación completa que recoge noticias de portales financieros, las guarda en una base de datos evitando duplicados, las analiza con un modelo de lenguaje local usando recuperación de contexto (RAG) y muestra los resultados en una interfaz web sencilla.
+
+\section{Propósito del proyecto}
+
+El propósito de este Trabajo Fin de Grado es diseñar, implementar y probar una plataforma modular dividida en tres partes claras:
+
+\begin{itemize}
+    \item \textbf{Extracción e ingestión:} un módulo de scraping en Python capaz de obtener noticias financieras recientes (combinando feeds RSS y navegador automático con Playwright) y almacenarlas en SQLite sin repetir artículos ya guardados.
+    \item \textbf{Análisis de sentimiento con LLM local:} un servicio que conecta con LM Studio mediante el protocolo estándar de OpenAI, fuerza respuestas estructuradas en JSON (etiqueta positiva, negativa o neutral, puntuación numérica, confianza y explicación) y guarda los análisis en base de datos para no recalcularlos.
+    \item \textbf{API REST y panel web:} una API desarrollada con FastAPI que expone los datos, métricas agregadas y consultas RAG, junto con un dashboard en React y Tailwind CSS para consultar el estado de un activo de forma visual.
+\end{itemize}
+
+\section{Estructura de la memoria y documentación entregada}
+
+La documentación del proyecto se divide en dos documentos principales en formato PDF, siguiendo la plantilla de la Escuela Politécnica Superior de la Universidad de Burgos:
+
+\begin{enumerate}
+    \item \textbf{Memoria:} recoge la parte principal del trabajo en siete capítulos:
+    \begin{itemize}
+        \item \textbf{Capítulo 1 (Introducción):} presenta la motivación del proyecto y la organización del documento.
+        \item \textbf{Capítulo 2 (Objetivos del proyecto):} detalla el objetivo general y los objetivos específicos técnicos y de aprendizaje.
+        \item \textbf{Capítulo 3 (Conceptos teóricos):} explica la base teórica sobre análisis de sentimiento financiero, web scraping, modelos de lenguaje y generación aumentada por recuperación (RAG).
+        \item \textbf{Capítulo 4 (Técnicas y herramientas):} justifica las tecnologías elegidas en backend, base de datos, inferencia local, frontend y pruebas.
+        \item \textbf{Capítulo 5 (Aspectos relevantes del desarrollo):} describe los problemas encontrados durante la implementación y las decisiones tomadas para resolverlos.
+        \item \textbf{Capítulo 6 (Trabajos relacionados):} compara MarketPulse con otras herramientas o enfoques similares.
+        \item \textbf{Capítulo 7 (Conclusiones y líneas de trabajo futuras):} valora los resultados obtenidos y propone mejoras posteriores.
+    \end{itemize}
+    \item \textbf{Anexos:} incluye la documentación complementaria del desarrollo:
+    \begin{itemize}
+        \item \textbf{Anexo A (Plan de proyecto):} planificación ágil por sprints, seguimiento de tareas y entregas incrementales.
+        \item \textbf{Anexo B (Requisitos):} requisitos funcionales y no funcionales del sistema.
+        \item \textbf{Anexo C (Diseño):} arquitectura software, modelo de datos y diseño de la interfaz.
+        \item \textbf{Anexo D (Manual del programador):} guía de instalación, estructura del código, pruebas y despliegue.
+        \item \textbf{Anexo E (Manual de usuario):} guía paso a paso para utilizar la aplicación web.
+        \item \textbf{Anexo F (Sostenibilidad):} reflexión sobre los Objetivos de Desarrollo Sostenible (ODS) relacionados con el proyecto.
+    \end{itemize}
+\end{enumerate}
+
+Además de la memoria y los anexos, se entrega el código fuente completo en el repositorio de GitHub junto con la batería de pruebas automáticas y los vídeos de demostración y defensa.
