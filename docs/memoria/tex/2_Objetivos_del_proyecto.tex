@@ -1,3 +1,32 @@
 \capitulo{2}{Objetivos del proyecto}
 
-Este apartado explica de forma precisa y concisa cuales son los objetivos que se persiguen con la realización del proyecto. Se puede distinguir entre los objetivos marcados por los requisitos del software a construir y los objetivos de carácter técnico que plantea a la hora de llevar a la práctica el proyecto.
+\section{Objetivo general}
+
+El objetivo principal de este Trabajo de Fin de Grado es desarrollar una aplicación web completa llamada \textbf{MarketPulse}, capaz de recopilar noticias financieras de forma automática, analizar su sentimiento de mercado mediante un modelo de lenguaje ejecutado en local y presentar los resultados en un panel web interactivo.
+
+Con este proyecto se busca demostrar que es posible construir una herramienta útil de apoyo al seguimiento bursátil sin depender de servicios de pago en la nube, manteniendo el control total sobre los datos y sobre la ejecución del modelo.
+
+\section{Objetivos funcionales del sistema}
+
+Desde el punto de vista de lo que debe hacer la aplicación para el usuario final, se plantean los siguientes objetivos:
+
+\begin{itemize}
+    \item \textbf{Recopilación automática de noticias:} extraer titulares, contenido, fecha de publicación, fuente y símbolos bursátiles (\textit{tickers}) desde portales financieros de referencia como Yahoo Finance e Investing.com.
+    \item \textbf{Almacenamiento sin duplicados:} guardar las noticias en una base de datos local evitando insertar artículos repetidos, tanto si tienen el mismo contenido como si comparten la misma dirección URL.
+    \item \textbf{Clasificación de sentimiento financiero:} evaluar cada noticia en tres categorías (\textit{positivo}, \textit{negativo} o \textit{neutral}) junto con una puntuación numérica entre $-1{,}0$ y $+1{,}0$, un grado de confianza y una breve explicación.
+    \item \textbf{Consultas sobre valores concretos (RAG):} permitir que el usuario pregunte en lenguaje natural por la situación de una empresa o \textit{ticker}, recuperando primero las noticias guardadas en base de datos para que el modelo responda basándose en información real y reciente.
+    \item \textbf{Panel de visualización web:} ofrecer una interfaz gráfica sencilla para consultar métricas agregadas, ver la evolución diaria del sentimiento, explorar las noticias descargadas y lanzar nuevas extracciones o análisis con un clic.
+    \item \textbf{Soporte multiidioma:} adaptar la interfaz web para poder utilizarla tanto en español como en inglés.
+\end{itemize}
+
+\section{Objetivos técnicos y de aprendizaje}
+
+Además de la parte funcional, el proyecto persigue una serie de objetivos técnicos propios de la ingeniería del software:
+
+\begin{itemize}
+    \item \textbf{Arquitectura desacoplada:} separar claramente la capa de extracción e inferencia (backend en Python con FastAPI) de la interfaz de usuario (frontend en React y TypeScript), comunicándose a través de una API REST documentada con OpenAPI.
+    \item \textbf{Inferencia local con salida estructurada:} conectar con LM Studio usando el formato estándar de OpenAI y asegurar, mediante esquemas JSON y validación con Pydantic, que el modelo devuelva siempre datos válidos y fáciles de procesar.
+    \item \textbf{Caché de análisis:} persistir en SQLite los resultados generados por cada modelo para no repetir inferencias costosas sobre noticias ya evaluadas.
+    \item \textbf{Calidad del código y pruebas automáticas:} mantener una batería de pruebas unitarias y de integración (con \textit{mocks} para red y LLM) ejecutada de forma automática mediante GitHub Actions.
+    \item \textbf{Metodología ágil y despliegue:} organizar el trabajo en iteraciones incrementales (Sprints) con entregas versionadas y preparar el empaquetado final mediante contenedores Docker para facilitar su puesta en marcha en cualquier equipo.
+\end{itemize}
