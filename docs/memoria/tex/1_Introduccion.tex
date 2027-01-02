@@ -2,46 +2,22 @@
 
 \section{Contexto y motivación}
 
-Hoy en día, el precio de las acciones y la percepción sobre una empresa en bolsa cambian muy rápido en cuanto salen resultados trimestrales, anuncios de dividendos o noticias macroeconómicas. Cualquier inversor o estudiante interesado en los mercados tiene acceso a decenas de titulares diarios en portales como Yahoo Finance o Investing.com, pero leerlos uno a uno y hacerse una idea clara de conjunto lleva bastante tiempo.
+En bolsa, la percepción sobre una empresa puede cambiar en cuestión de horas tras una presentación de resultados, un anuncio de dividendos o un dato macroeconómico. Quien intenta seguir varios valores a la vez suele acabar abriendo decenas de titulares al día en portales como Yahoo Finance o Investing.com, y leerlos todos para sacar una idea general lleva bastante tiempo.
 
-Por otro lado, los modelos de lenguaje actuales (LLM) permiten resumir textos y detectar el tono de una noticia con bastante precisión. Sin embargo, depender de servicios comerciales en la nube implica costes por uso y enviar los datos a terceros. Con la aparición de modelos ligeros cuantizados que se pueden ejecutar en local mediante herramientas como LM Studio, resulta viable montar un sistema propio que analice noticias financieras en el ordenador del usuario sin coste por petición.
+Los modelos de lenguaje actuales permiten resumir noticias e identificar si el tono de un titular favorece o perjudica a una compañía. El problema habitual es que usar modelos comerciales en la nube implica pagar por petición y enviar los datos a servidores externos. Con los modelos compactos cuantizados que se pueden cargar hoy en un ordenador personal mediante LM Studio, ya resulta viable montar ese análisis en local y sin coste por uso.
 
-A partir de esta idea nace \textbf{MarketPulse}: una aplicación completa que recoge noticias de portales financieros, las guarda en una base de datos evitando duplicados, las analiza con un modelo de lenguaje local usando recuperación de contexto (RAG) y muestra los resultados en una interfaz web sencilla.
+Esa es la base de MarketPulse: una aplicación que recopila noticias financieras de forma automática, las guarda en una base de datos local evitando repetidos, evalúa su sentimiento mediante un modelo local con recuperación de contexto (RAG) y muestra los resultados en una web sencilla.
 
-\section{Propósito del proyecto}
+\section{Alcance del proyecto}
 
-El propósito de este Trabajo Fin de Grado es diseñar, implementar y probar una plataforma modular dividida en tres partes claras:
+El trabajo abarca el diseño, la implementación y las pruebas de una plataforma completa dividida en tres bloques que se comunican entre sí.
 
-\begin{itemize}
-    \item \textbf{Extracción e ingestión:} un módulo de scraping en Python capaz de obtener noticias financieras recientes (combinando feeds RSS y navegador automático con Playwright) y almacenarlas en SQLite sin repetir artículos ya guardados.
-    \item \textbf{Análisis de sentimiento con LLM local:} un servicio que conecta con LM Studio mediante el protocolo estándar de OpenAI, fuerza respuestas estructuradas en JSON (etiqueta positiva, negativa o neutral, puntuación numérica, confianza y explicación) y guarda los análisis en base de datos para no recalcularlos.
-    \item \textbf{API REST y panel web:} una API desarrollada con FastAPI que expone los datos, métricas agregadas y consultas RAG, junto con un dashboard en React y Tailwind CSS para consultar el estado de un activo de forma visual.
-\end{itemize}
+El primero es un módulo de extracción en Python que obtiene noticias recientes combinando lectura de feeds RSS y automatización de navegador con Playwright, y las almacena en SQLite filtrando duplicados. El segundo bloque se encarga del análisis de sentimiento conectando con LM Studio a través de su interfaz compatible con OpenAI; para evitar respuestas libres difíciles de tratar, se fuerza una salida en JSON con etiqueta (positivo, negativo o neutral), puntuación numérica, nivel de confianza y una breve justificación, guardando cada resultado en base de datos para no repetir inferencias. Por último, una API REST construida con FastAPI expone las noticias, las métricas agregadas y las consultas RAG para que el usuario interactúe con ellas desde un panel web desarrollado en React.
 
-\section{Estructura de la memoria y documentación entregada}
+\section{Organización de la documentación}
 
-La documentación del proyecto se divide en dos documentos principales en formato PDF, siguiendo la plantilla de la Escuela Politécnica Superior de la Universidad de Burgos:
+Siguiendo la plantilla de la Escuela Politécnica Superior de la Universidad de Burgos, la documentación se entrega en dos documentos PDF diferenciados: la memoria y los anexos.
 
-\begin{enumerate}
-    \item \textbf{Memoria:} recoge la parte principal del trabajo en siete capítulos:
-    \begin{itemize}
-        \item \textbf{Capítulo 1 (Introducción):} presenta la motivación del proyecto y la organización del documento.
-        \item \textbf{Capítulo 2 (Objetivos del proyecto):} detalla el objetivo general y los objetivos específicos técnicos y de aprendizaje.
-        \item \textbf{Capítulo 3 (Conceptos teóricos):} explica la base teórica sobre análisis de sentimiento financiero, web scraping, modelos de lenguaje y generación aumentada por recuperación (RAG).
-        \item \textbf{Capítulo 4 (Técnicas y herramientas):} justifica las tecnologías elegidas en backend, base de datos, inferencia local, frontend y pruebas.
-        \item \textbf{Capítulo 5 (Aspectos relevantes del desarrollo):} describe los problemas encontrados durante la implementación y las decisiones tomadas para resolverlos.
-        \item \textbf{Capítulo 6 (Trabajos relacionados):} compara MarketPulse con otras herramientas o enfoques similares.
-        \item \textbf{Capítulo 7 (Conclusiones y líneas de trabajo futuras):} valora los resultados obtenidos y propone mejoras posteriores.
-    \end{itemize}
-    \item \textbf{Anexos:} incluye la documentación complementaria del desarrollo:
-    \begin{itemize}
-        \item \textbf{Anexo A (Plan de proyecto):} planificación ágil por sprints, seguimiento de tareas y entregas incrementales.
-        \item \textbf{Anexo B (Requisitos):} requisitos funcionales y no funcionales del sistema.
-        \item \textbf{Anexo C (Diseño):} arquitectura software, modelo de datos y diseño de la interfaz.
-        \item \textbf{Anexo D (Manual del programador):} guía de instalación, estructura del código, pruebas y despliegue.
-        \item \textbf{Anexo E (Manual de usuario):} guía paso a paso para utilizar la aplicación web.
-        \item \textbf{Anexo F (Sostenibilidad):} reflexión sobre los Objetivos de Desarrollo Sostenible (ODS) relacionados con el proyecto.
-    \end{itemize}
-\end{enumerate}
+La memoria está organizada en siete capítulos. Tras esta introducción, el capítulo 2 concreta los objetivos funcionales y técnicos del trabajo y el capítulo 3 repasa los conceptos teóricos necesarios sobre sentimiento financiero, extracción web, modelos de lenguaje locales y RAG. En el capítulo 4 se justifican la metodología y las herramientas elegidas, mientras que el capítulo 5 recoge los problemas encontrados durante el desarrollo y las decisiones tomadas para resolverlos. Por último, el capítulo 6 compara MarketPulse con otras soluciones similares y el capítulo 7 resume las conclusiones y posibles mejoras futuras.
 
-Además de la memoria y los anexos, se entrega el código fuente completo en el repositorio de GitHub junto con la batería de pruebas automáticas y los vídeos de demostración y defensa.
+Los anexos completan la memoria con el material técnico y de gestión: la planificación por sprints (Anexo A), la especificación de requisitos (Anexo B), el diseño de la arquitectura, la base de datos y la interfaz (Anexo C), el manual del programador (Anexo D), el manual de usuario (Anexo E) y el análisis de relación con los Objetivos de Desarrollo Sostenible (Anexo F). Todo el código fuente y las pruebas automáticas se acompañan en el repositorio de GitHub junto con los vídeos de demostración y defensa.

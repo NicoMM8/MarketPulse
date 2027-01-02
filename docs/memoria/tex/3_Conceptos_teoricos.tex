@@ -1,38 +1,35 @@
 \capitulo{3}{Conceptos teóricos}
 
-En este capítulo se explican de forma sencilla los conceptos principales sobre los que se apoya el proyecto, antes de pasar al detalle de las herramientas y de la implementación.
+Antes de entrar en las herramientas y en la implementación, en este capítulo se repasan brevemente los conceptos en los que se apoya el funcionamiento del sistema.
 
 \section{Análisis de sentimiento financiero}
 
-El análisis de sentimiento (o minería de opiniones) es una rama del Procesamiento del Lenguaje Natural (PLN) cuyo objetivo es determinar la actitud o el tono que transmite un texto. En el ámbito general suele bastar con distinguir si una reseña o comentario es positivo, negativo o neutro, pero en el sector financiero el enfoque tiene sus propias particularidades.
+El análisis de sentimiento es una tarea del Procesamiento del Lenguaje Natural (PLN) orientada a identificar el tono o la valoración que expresa un texto. En reseñas de productos o redes sociales suele bastar con distinguir si una opinión es favorable o desfavorable, pero en noticias financieras el criterio cambia bastante.
 
-Una noticia económica no se evalúa por si usa palabras bonitas, sino por el impacto probable que tiene sobre la valoración de una empresa o sobre la confianza de los inversores. Por ejemplo, un titular sobre un recorte de plantilla puede ser una mala noticia social, pero en bolsa a veces se interpreta como una mejora de eficiencia y reducción de costes. Por eso, en \textbf{MarketPulse} no solo se clasifica la noticia en tres etiquetas (\textit{positivo}, \textit{negativo} o \textit{neutral}), sino que también se asigna una puntuación continua entre $-1{,}0$ y $+1{,}0$, un nivel de confianza y una breve justificación ligada al texto.
+Un titular económico no se evalúa por si emplea palabras amables, sino por el efecto probable que tiene sobre el negocio de una empresa o sobre la reacción del mercado. Un recorte de plantilla, por ejemplo, tiene un matiz negativo en lenguaje cotidiano, pero en bolsa puede leerse como una reducción de costes y mejora de márgenes. Por ese motivo, en MarketPulse cada noticia no se reduce a una etiqueta (\textit{positivo}, \textit{negativo} o \textit{neutral}), sino que añade una puntuación continua entre $-1{,}0$ y $+1{,}0$, un valor de confianza y una justificación breve ligada al texto original.
 
-\section{Extracción de datos web (\textit{Web Scraping} y feeds RSS)}
+\section{Extracción de datos web}
 
-Para poder analizar noticias hace falta recopilarlas primero de forma automática. Existen dos vías habituales para obtener información de portales web:
+Para analizar noticias de forma periódica hace falta automatizar su recogida. Cuando el portal ofrece un feed RSS o XML, leerlo directamente es la opción más ligera y estable, aunque en muchos medios esos canales solo devuelven un resumen corto o no cubren todas las secciones.
 
-\begin{itemize}
-    \item \textbf{Feeds RSS/XML:} son archivos estructurados que muchos medios publican para distribuir sus titulares recientes. Son rápidos de leer y consumen pocos recursos, aunque a veces solo incluyen un resumen corto o dejan de actualizarse según el portal.
-    \item \textbf{Web scraping dinámico:} cuando no hay feed disponible o el contenido se carga mediante JavaScript en el navegador, se recurre a herramientas de automatización de navegador (como Playwright) que simulan una visita real para leer el HTML ya renderizado.
-\end{itemize}
+En los portales que no disponen de feed o que cargan los titulares dinámicamente mediante JavaScript en el navegador, una petición HTTP simple no basta. En esos casos se utiliza \textit{web scraping} con un navegador automatizado sin interfaz gráfica (como Playwright), que carga la página igual que un usuario para extraer el HTML final ya renderizado.
 
-Un problema habitual al recolectar noticias de forma periódica es descargar varias veces el mismo artículo. Para evitar duplicados, en este proyecto se calcula un resumen criptográfico (\textit{hash} SHA-256) combinando la dirección URL y el contenido de cada noticia antes de guardarla en la base de datos.
+Al repetir extracciones cada cierto tiempo es frecuente volver a descargar noticias que ya estaban guardadas. Para evitar duplicados, el sistema calcula un resumen criptográfico (\textit{hash} SHA-256) a partir de la URL y del contenido del artículo antes de insertarlo en la base de datos.
 
-\section{Modelos de Lenguaje de Gran Tamaño (LLM) en local}
+\section{Modelos de lenguaje en local}
 
-Los Modelos de Lenguaje de Gran Tamaño (\textit{Large Language Models} o LLM) basados en la arquitectura Transformer han demostrado una gran capacidad para resumir textos y clasificar información sin necesidad de entrenar un modelo específico desde cero para cada tarea. Mediante técnicas como \textit{few-shot prompting} (incluir un par de ejemplos en la instrucción) y el uso de esquemas JSON estrictos, es posible conseguir que el modelo devuelva directamente una estructura de datos válida y lista para procesar por código.
+Los modelos de lenguaje de gran tamaño (\textit{Large Language Models} o LLM), basados en la arquitectura Transformer, permiten resumir y clasificar textos sin tener que entrenar un clasificador específico para cada dominio. Si además se incluyen un par de ejemplos en la instrucción (\textit{few-shot prompting}) y se exige un esquema JSON cerrado, se puede obligar al modelo a responder con datos estructurados fáciles de validar desde código.
 
-Aunque los modelos más grandes se ejecutan en servidores en la nube, hoy en día existen modelos compactos (de unos 3.000 millones de parámetros, como \textit{Llama-3.2-3B-Instruct}) que, gracias a la \textbf{cuantización} (reducir la precisión de los pesos de 16 bits a 4 u 8 bits), caben en la memoria de un ordenador personal corriente. Ejecutarlos en local evita costes por petición y mantiene los datos dentro del propio equipo.
+Aunque los modelos más grandes requieren servidores con varias tarjetas gráficas, existen variantes compactas en torno a 3.000 millones de parámetros, como \textit{Llama-3.2-3B-Instruct}, que mediante cuantización (reduciendo la precisión de sus pesos a 4 u 8 bits) caben en la memoria de un equipo doméstico. Ejecutar la inferencia en local elimina el coste por petición y evita enviar los datos fuera del propio ordenador.
 
 \section{Generación Aumentada por Recuperación (RAG)}
 
-Los LLM tienen dos limitaciones claras cuando se usan tal cual: su conocimiento termina en la fecha en la que fueron entrenados, y tienden a inventar datos (\textit{alucinaciones}) si se les pregunta por hechos que desconocen.
+Usar un LLM directamente para consultar actualidad bursátil tiene dos problemas evidentes: su conocimiento se queda congelado en la fecha de entrenamiento y, cuando no conoce un dato, tiende a inventarlo (\textit{alucinaciones}).
 
-La arquitectura \textbf{RAG} (\textit{Retrieval-Augmented Generation}) resuelve este problema en dos pasos:
+La arquitectura RAG (\textit{Retrieval-Augmented Generation}) mitiga ambos problemas dividiendo la respuesta en dos pasos:
 \begin{enumerate}
-    \item \textbf{Recuperación (\textit{Retrieval}):} ante una pregunta del usuario (por ejemplo, sobre la situación actual de un banco), el sistema busca primero en la base de datos local los documentos o noticias más relevantes y recientes relacionados con esa consulta.
-    \item \textbf{Generación aumentada:} en lugar de preguntar al modelo ``en vacío'', se le pasan esas noticias recuperadas dentro del contexto del \textit{prompt} y se le pide que base su respuesta únicamente en ellas.
+    \item Ante una consulta del usuario sobre un valor o un tema concreto, el sistema busca primero en la base de datos local las noticias más recientes y relacionadas con esa petición.
+    \item A continuación, esas noticias recuperadas se inyectan dentro del contexto del \textit{prompt} y se pide al modelo que construya el resumen y el sentimiento agregado basándose únicamente en ellas.
 \end{enumerate}
 
-De esta forma, el sistema puede analizar noticias publicadas hoy mismo con un modelo local ligero y sin necesidad de reentrenar sus pesos. Si en la base de datos no existen noticias para la consulta solicitada, la aplicación evita llamar al modelo y devuelve un resultado neutral indicando que no hay información suficiente.
+Así se pueden analizar noticias recién publicadas con un modelo ligero sin reentrenarlo. Cuando en la base de datos no hay noticias que encajen con la consulta, el backend evita llamar al modelo y devuelve directamente un resultado neutral avisando de que falta contexto.

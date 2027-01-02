@@ -424,7 +424,7 @@ D. David González Asenjo
 % Abstract en castellano
 \renewcommand*\abstractname{Resumen}
 \begin{abstract}
-En este Trabajo Fin de Grado se desarrolla \textbf{MarketPulse}, una aplicación web para recopilar noticias financieras de portales como Yahoo Finance e Investing.com y analizar su sentimiento de mercado mediante modelos de lenguaje ejecutados en local. El sistema combina un módulo de extracción automática con Playwright, almacenamiento en SQLite con control de duplicados, una API REST en FastAPI basada en recuperación documental (RAG) sobre LM Studio y un panel web interactivo en React. El objetivo es ofrecer una herramienta práctica para consultar rápidamente si las noticias recientes sobre un valor bursátil apuntan en sentido positivo, negativo o neutral, sin depender de APIs externas de pago.
+En este Trabajo Fin de Grado se ha desarrollado MarketPulse, una aplicación web pensada para seguir noticias financieras de portales como Yahoo Finance e Investing.com y estimar su sentimiento de mercado usando modelos de lenguaje en local. El backend, escrito en Python con FastAPI, recoge noticias mediante feeds RSS y Playwright, las almacena en SQLite descartando duplicados y consulta un modelo ejecutado en LM Studio aplicando recuperación de contexto (RAG). Por encima, una interfaz en React permite revisar métricas diarias, filtrar noticias y lanzar consultas sobre un valor concreto sin depender de APIs externas de pago.
 \end{abstract}
 
 \renewcommand*\abstractname{Descriptores}
@@ -437,7 +437,7 @@ Análisis de sentimiento, noticias financieras, modelos de lenguaje, RAG, web sc
 % Abstract en inglés
 \renewcommand*\abstractname{Abstract}
 \begin{abstract}
-This Final Degree Project presents \textbf{MarketPulse}, a web application designed to collect financial news from portals such as Yahoo Finance and Investing.com and analyze market sentiment using locally executed language models. The system combines an automated scraping pipeline built with Playwright, SQLite persistence with duplicate detection, a FastAPI REST API powered by Retrieval-Augmented Generation (RAG) over LM Studio, and an interactive React dashboard. The main goal is to provide a practical tool to quickly assess whether recent news about a stock leans positive, negative, or neutral without relying on paid external APIs.
+This Final Degree Project presents MarketPulse, a web application built to gather financial news from portals such as Yahoo Finance and Investing.com and estimate their market sentiment with locally hosted language models. The backend, written in Python with FastAPI, collects articles through RSS feeds and Playwright, stores them in SQLite with duplicate filtering, and queries a local model running on LM Studio using Retrieval-Augmented Generation (RAG). On top of it, a React web interface lets the user check daily sentiment metrics, browse stored news, and ask questions about a specific stock without paying for external cloud APIs.
 \end{abstract}
 
 \renewcommand*\abstractname{Keywords}

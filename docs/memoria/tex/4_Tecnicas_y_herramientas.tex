@@ -1,6 +1,35 @@
 \capitulo{4}{Técnicas y herramientas}
 
-Esta parte de la memoria tiene como objetivo presentar las técnicas metodológicas y las herramientas de desarrollo que se han utilizado para llevar a cabo el proyecto. Si se han estudiado diferentes alternativas de metodologías, herramientas, bibliotecas se puede hacer un resumen de los aspectos más destacados de cada alternativa, incluyendo comparativas entre las distintas opciones y una justificación de las elecciones realizadas. 
-No se pretende que este apartado se convierta en un capítulo de un libro dedicado a cada una de las alternativas, sino comentar los aspectos más destacados de cada opción, con un repaso somero a los fundamentos esenciales y referencias bibliográficas para que el lector pueda ampliar su conocimiento sobre el tema.
+En este capítulo se describen la forma de trabajo seguida durante el desarrollo de MarketPulse y las tecnologías elegidas para cada parte del proyecto, comentando también por qué se descartaron otras opciones habituales.
 
+\section{Metodología de desarrollo}
 
+El proyecto se ha organizado siguiendo un enfoque iterativo inspirado en Scrum. En lugar de montar todas las piezas por separado y juntarlas al final, el trabajo se dividió en \textit{sprints} de una a dos semanas con un entregable concreto en cada uno: estructura base y persistencia, extracción de noticias, análisis con LLM y RAG, API REST y panel web.
+
+Las tareas se han gestionado con \textit{issues} y \textit{milestones} en GitHub, cerrando las fases principales con etiquetas de versión (\texttt{v0.1.0}, \texttt{v0.2.0}, etc.) y un documento corto de revisión al terminar cada sprint. Eso permitió mantener siempre una versión funcional y probada sobre la que añadir el siguiente módulo.
+
+\section{Backend y almacenamiento de datos}
+
+El servidor está programado en Python (versión 3.11 o superior), una elección casi directa al combinar en el mismo proyecto extracción web y trabajo con modelos de lenguaje.
+
+Para la API REST se eligió FastAPI ejecutado sobre Uvicorn. Se valoraron también Flask y Django, pero Flask obligaba a añadir piezas aparte para validación y documentación OpenAPI, mientras que Django incluía demasiado peso pensado para aplicaciones con plantillas en servidor que aquí no hacía falta. Junto con FastAPI se utiliza Pydantic v2 tanto para cargar la configuración desde variables de entorno (\texttt{pydantic-settings}) como para validar el formato de las noticias y, sobre todo, el JSON que devuelve el modelo de lenguaje.
+
+Para guardar las noticias y la caché de análisis se escogió SQLite con SQLAlchemy 2.0 en modo asíncrono mediante \texttt{aiosqlite}. Aunque PostgreSQL es una alternativa habitual en servidores web, en una aplicación pensada para arrancar en local SQLite ahorra instalar y administrar un gestor aparte, guardando tablas, índices y restricciones de unicidad en un único fichero.
+
+\section{Extracción de noticias e inferencia local}
+
+En el módulo de extracción se combinan dos herramientas según cómo sirva cada portal sus titulares. Para Yahoo Finance, que ofrece feeds RSS/XML, se usan peticiones asíncronas con \texttt{httpx} junto con BeautifulSoup4 y \texttt{lxml}, lo que resulta rápido y ligero. En cambio, para portales que cargan contenido con JavaScript o bloquean peticiones sencillas, como Investing.com, se emplea Playwright en modo \textit{headless}; frente a Selenium encaja mejor con código asíncrono en Python y requiere menos configuración de controladores.
+
+Para ejecutar el modelo de lenguaje en local (como \textit{Llama-3.2-3B-Instruct} cuantizado) se eligió LM Studio. Frente a APIs comerciales como la de OpenAI, evita costes por consulta y mantiene los textos en el equipo del usuario. También se valoró usar Ollama, que es más habitual en despliegues por terminal o en contenedores, pero durante el desarrollo en escritorio LM Studio resulta más cómodo: permite buscar modelos cuantizados, comprobar cuánta memoria RAM o VRAM consumen y revisar en directo las peticiones que llegan desde FastAPI. Además, como expone un servidor local compatible con el estándar de OpenAI (\texttt{/v1/chat/completions}), el backend se comunica con él mediante \texttt{httpx} y podría apuntar a Ollama u otro proveedor cambiando únicamente la URL y el nombre del modelo en el archivo de configuración.
+
+\section{Interfaz web}
+
+El panel web se ha planteado como una aplicación de página única (SPA) separada del backend y escrita con React, TypeScript y Vite. Se descartaron frameworks más grandes como Angular o soluciones centradas en renderizado en servidor como Next.js porque toda la lógica y el acceso a datos ya residen en FastAPI. Vite acelera el desarrollo local y permite redirigir las llamadas a \texttt{/api} mediante su proxy para evitar problemas de CORS, mientras que TypeScript ayuda a mantener alineados los tipos de respuesta de la API con los componentes.
+
+Para el aspecto visual se usa Tailwind CSS, que evita mantener archivos CSS extensos por cada pantalla. Las gráficas de evolución temporal y distribución de sentimiento se apoyan en Recharts, y para la iconografía básica de navegación y estados se utiliza Lucide.
+
+\section{Pruebas, control de versiones y documentación}
+
+El código se gestiona con Git y GitHub usando mensajes de \textit{commit} convencionales, y cuenta con un flujo de integración continua en GitHub Actions que lanza la batería de pruebas del backend en cada subida.
+
+Las pruebas unitarias y de integración están escritas con \texttt{pytest} y \texttt{pytest-asyncio}, apoyándose en \textit{mocks} para no depender de la conexión a internet ni de tener LM Studio abierto durante los tests. Como comprobador de estilo y errores comunes en Python se utiliza \texttt{ruff}. Por último, la memoria y los anexos se redactan en LaTeX sobre la plantilla oficial de la Escuela Politécnica Superior de la Universidad de Burgos.
