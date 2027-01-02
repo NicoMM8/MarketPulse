@@ -1,5 +1,4 @@
-// Cliente HTTP para la API REST de MarketPulse (/api/v1).
-// En desarrollo las peticiones a /api pasan por el proxy de Vite hacia FastAPI.
+// llamadas a la api de FastAPI (en dev pasan por el proxy de vite)
 
 import type {
   Article,
@@ -26,17 +25,14 @@ export class ApiError extends Error {
     this.status = status;
   }
 
-  // 503: LM Studio apagado o sin responder
   get isLlmOffline(): boolean {
     return this.status === 503;
   }
 
-  // 502: el modelo ha devuelto algo que no cumple el esquema JSON
   get isLlmBadResponse(): boolean {
     return this.status === 502;
   }
 
-  // 0: no se ha podido llegar al backend
   get isNetworkError(): boolean {
     return this.status === 0;
   }
@@ -80,26 +76,32 @@ function buildQuery(params?: QueryParams): string {
 async function readErrorMessage(response: Response): Promise<string> {
   try {
     const body = await response.json();
-    // FastAPI devuelve {"detail": "..."} o una lista de errores de validación
+    // FastAPI devuelve detail como string o lista de errores
     if (typeof body?.detail === "string") return body.detail;
     if (Array.isArray(body?.detail)) {
       return body.detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(", ");
     }
   } catch {
-    // respuesta sin JSON
+    // si no viene json devolvemos el mensaje generico
   }
   return `Error ${response.status} en la petición`;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers: HeadersInit =
+    options.body !== undefined
+      ? { "Content-Type": "application/json", ...(options.headers ?? {}) }
+      : (options.headers ?? {});
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       ...options,
-      headers: { "Content-Type": "application/json", ...(options.headers ?? {}) },
+      headers,
     });
-  } catch {
-    throw new ApiError(0, "No se puede conectar con el servidor de MarketPulse.");
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new ApiError(0, "No se pudo conectar con el servidor.");
   }
 
   if (!response.ok) {
@@ -109,13 +111,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
-// --- Sistema ---
-
 export function getHealth(): Promise<HealthResponse> {
   return request<HealthResponse>("/health");
 }
-
-// --- Noticias ---
 
 export function getArticles(filters: ArticleFilters = {}): Promise<ArticleListResponse> {
   return request<ArticleListResponse>(`/articles${buildQuery(filters)}`);
@@ -135,8 +133,6 @@ export function runScraper(payload: ScraperRunRequest = {}): Promise<ScraperRunR
     body: JSON.stringify(payload),
   });
 }
-
-// --- Sentimiento ---
 
 export function getMetrics(filters: SentimentFilters = {}): Promise<SentimentMetricsResponse> {
   return request<SentimentMetricsResponse>(`/sentiment/metrics${buildQuery(filters)}`);
@@ -167,8 +163,6 @@ export function analyzeLatest(
     { method: "POST" }
   );
 }
-
-// --- Consultas RAG ---
 
 export function queryRag(payload: RAGQueryRequest): Promise<RAGQueryResponse> {
   return request<RAGQueryResponse>("/rag/query", {

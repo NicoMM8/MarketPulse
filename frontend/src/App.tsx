@@ -1,20 +1,48 @@
-import { Activity } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AppLayout } from "./components/layout/AppLayout";
+import { isViewId, type ViewId } from "./components/layout/navigation";
+import { AnalysesHistoryView } from "./views/AnalysesHistoryView";
+import { DashboardView } from "./views/DashboardView";
+import { NewsExplorerView } from "./views/NewsExplorerView";
+import { RagAssistantView } from "./views/RagAssistantView";
+
+// guardo la vista en el hash (#/news, #/rag...) para no perderla al recargar
+function getInitialView(): ViewId {
+  const hash = window.location.hash.replace("#/", "");
+  return isViewId(hash) ? hash : "dashboard";
+}
+
+function renderView(view: ViewId) {
+  switch (view) {
+    case "news":
+      return <NewsExplorerView />;
+    case "rag":
+      return <RagAssistantView />;
+    case "analyses":
+      return <AnalysesHistoryView />;
+    default:
+      return <DashboardView />;
+  }
+}
 
 function App() {
+  const [activeView, setActiveView] = useState<ViewId>(getInitialView);
+
+  useEffect(() => {
+    const onHashChange = () => setActiveView(getInitialView());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const handleNavigate = (view: ViewId) => {
+    setActiveView(view);
+    window.location.hash = `#/${view}`;
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
-            <Activity className="w-5 h-5" />
-          </div>
-          <h1 className="text-xl font-semibold">MarketPulse</h1>
-        </div>
-        <p className="text-sm text-slate-500">
-          Panel de inteligencia financiera y análisis de sentimiento en construcción.
-        </p>
-      </div>
-    </div>
+    <AppLayout activeView={activeView} onNavigate={handleNavigate}>
+      {renderView(activeView)}
+    </AppLayout>
   );
 }
 

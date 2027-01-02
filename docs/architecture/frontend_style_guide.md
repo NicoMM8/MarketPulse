@@ -4,16 +4,16 @@ Este documento completa [frontend_design.md](frontend_design.md) con los colores
 
 ## 1. Paleta de colores
 
-Se usará un tema claro pensado para leer titulares y datos con comodidad:
+Se usará un tema claro y neutro pensado para leer titulares y datos con comodidad, reservando el color fuerte solo para las etiquetas de sentimiento:
 
-- **Fondo general:** gris muy claro (`bg-slate-50`, `#f8fafc`).
-- **Tarjetas y paneles:** blanco (`bg-white`) con borde fino (`border-slate-200`).
-- **Texto principal y secundario:** `text-slate-900` para títulos/valores y `text-slate-500` para fechas o subtítulos.
-- **Color de marca / botones principales:** azul (`blue-600` y `blue-700` al pasar el ratón).
+- **Área de trabajo y paneles:** blanco (`bg-white`) con borde fino (`border-zinc-200`).
+- **Barra lateral y bloques secundarios:** gris muy claro (`bg-zinc-50`).
+- **Texto principal y secundario:** `text-zinc-900` para títulos/valores y `text-zinc-500` para fechas o subtítulos.
+- **Acento principal / botones primarios:** grafito (`zinc-900` y `zinc-800` al pasar el ratón), con estado activo de navegación en `bg-zinc-200/75`.
 - **Colores de sentimiento:**
   - `positivo`: verde (`bg-emerald-50`, `text-emerald-700`, `border-emerald-200`).
   - `negativo`: rojo (`bg-rose-50`, `text-rose-700`, `border-rose-200`).
-  - `neutral`: gris/ámbar suave (`bg-slate-100`, `text-slate-700`, `border-slate-200`).
+  - `neutral`: gris suave (`bg-zinc-100`, `text-zinc-700`, `border-zinc-200`).
 
 ## 2. Tipografía y números
 
